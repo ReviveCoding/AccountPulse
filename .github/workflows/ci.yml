@@ -58,6 +58,7 @@ jobs:
         run: >-
           uv run --no-sync pytest
           tests/test_contracts.py
+          tests/test_temporal_boundary.py
           tests/test_resampling_groups.py
           tests/test_olist_cached_bootstrap.py
           tests/test_claim_safety.py
