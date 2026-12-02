@@ -45,7 +45,13 @@ class TemporalTransformer(nn.Module):
         self.head = nn.Linear(d_model, 1)
 
     def forward(self, events: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
-        encoded = self.encoder(self.projection(events) + self.position, src_key_padding_mask=~mask)
+        # An empty history contributes a zero vector to pooling. Expose one
+        # padding position to attention so its softmax always has a finite key.
+        attention_mask = mask.clone()
+        attention_mask[:, 0] |= ~mask.any(dim=1)
+        encoded = self.encoder(
+            self.projection(events) + self.position, src_key_padding_mask=~attention_mask
+        )
         denominator = mask.sum(1, keepdim=True).clamp_min(1)
         pooled = (encoded * mask.unsqueeze(-1)).sum(1) / denominator
         return self.head(pooled).squeeze(-1)
@@ -73,6 +79,8 @@ def make_sequences(baskets: pd.DataFrame, snapshots: pd.DataFrame) -> tuple[np.n
     for row_index, row in enumerate(snapshots[["customer_id", "cutoff"]].itertuples(index=False)):
         timestamps, events = histories[str(row.customer_id)]
         boundary = np.searchsorted(timestamps, pd.Timestamp(row.cutoff).value, side="left")
+        if boundary == 0:
+            continue
         chosen = events[max(0, boundary - HISTORY) : boundary]
         sequences[row_index, -len(chosen) :] = chosen
         masks[row_index, -len(chosen) :] = True
