@@ -62,7 +62,7 @@ def make_sequences(baskets: pd.DataFrame, snapshots: pd.DataFrame) -> tuple[np.n
     baskets = baskets.sort_values(["customer_id", "invoice_date"])
     histories: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     for customer, group in baskets.groupby("customer_id", sort=False):
-        timestamps = group["invoice_date"].astype("int64").to_numpy()
+        timestamps = pd.DatetimeIndex(group["invoice_date"]).as_unit("ns").asi8
         gaps = group["invoice_date"].diff().dt.total_seconds().div(86400).fillna(0).clip(0, 365)
         events = np.column_stack(
             [

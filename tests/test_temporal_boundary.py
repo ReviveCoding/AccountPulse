@@ -1,12 +1,14 @@
 """Strict cutoff and encoder behavior for customers with no previous purchase."""
 import pandas as pd
+import pytest
 import torch
 
 from accountpulse.temporal import TemporalTransformer, make_sequences
 
 
-def test_empty_purchase_history_is_padded_and_scores_as_head_bias():
-    dates = pd.date_range("2020-01-01", periods=22)
+@pytest.mark.parametrize("unit,timezone", [("ns", None), ("us", "UTC")])
+def test_empty_purchase_history_is_padded_and_scores_as_head_bias(unit, timezone):
+    dates = pd.date_range("2020-01-01", periods=22, tz=timezone).as_unit(unit)
     baskets = pd.DataFrame(
         {
             "customer_id": "client",
