@@ -30,7 +30,7 @@ STAGES: dict[str, tuple[str, str]] = {
     "causal": ("accountpulse.causal", "run"),
     "tracka_qualify": ("accountpulse.tracka_data", "qualify_source"),
     "tracka_features": ("accountpulse.tracka_data", "build_features"),
-    "tracka_develop": ("accountpulse.tracka_models", "run_development"),
+    "tracka_develop": ("accountpulse.tracka_development", "run_development"),
     "freeze": ("accountpulse.tracka_locked", "freeze"),
     "locked": ("accountpulse.tracka_locked", "locked_evaluate"),
     "mlops": ("accountpulse.mlops", "run"),
