@@ -75,13 +75,20 @@ def _preprocessor(postassign: bool = False) -> ColumnTransformer:
     )
 
 
-def _tie_break(score: np.ndarray, identifiers: pd.Series) -> np.ndarray:
+def _identifier_hashes(identifiers: pd.Series) -> np.ndarray:
     hashes = np.array(
         [int.from_bytes(hashlib.sha256(str(x).encode()).digest()[:8], "big") for x in identifiers],
         dtype=np.float64,
     )
-    hashes /= np.iinfo(np.uint64).max
+    return hashes / np.iinfo(np.uint64).max
+
+
+def _apply_tie_break(score: np.ndarray, hashes: np.ndarray) -> np.ndarray:
     return np.asarray(score, dtype=float) + hashes * max(1.0, float(np.max(np.abs(score)))) * 1e-12
+
+
+def _tie_break(score: np.ndarray, identifiers: pd.Series) -> np.ndarray:
+    return _apply_tie_break(score, _identifier_hashes(identifiers))
 
 
 def _calibration_fit(raw: np.ndarray, y: np.ndarray) -> dict[str, Any]:
@@ -249,33 +256,45 @@ class FrozenTrackAScorer:
     def _encoded(self, frame: pd.DataFrame) -> np.ndarray:
         return np.asarray(self.preprocessor.transform(frame), dtype=np.float32)
 
-    def _conditional_components(
-        self, encoded: np.ndarray, calibration: str, value_model: str
-    ) -> tuple[np.ndarray, np.ndarray]:
-        win_columns = []
-        value_columns = []
+    def _components(self, encoded, timing_methods, win_methods, value_models):
+        timing = {
+            method: self.timing_model.predict_proba(encoded)[:, 1:3]
+            if method == "discrete_xgb"
+            else np.repeat(self.empirical_timing.reshape(1, 2), len(encoded), axis=0)
+            for method in timing_methods
+        }
+        wins = {method: [] for method in win_methods}
+        values = {method: [] for method in value_models}
         for time_bin in (1, 2):
             augmented = np.column_stack([encoded, np.full(len(encoded), time_bin)])
             raw_win = self.conditional_win.predict_proba(augmented)[:, 1]
-            win_columns.append(_calibrate(raw_win, calibration, self.conditional_calibrators))
-            raw_value = self.value_models[value_model].predict(augmented)
-            if value_model == "xgboost":
-                raw_value = np.expm1(raw_value)
-            value_columns.append(np.maximum(raw_value, 0.0))
-        return np.column_stack(win_columns), np.column_stack(value_columns)
+            for method, columns in wins.items():
+                columns.append(_calibrate(raw_win, method, self.conditional_calibrators))
+            for method, columns in values.items():
+                raw = self.value_models[method].predict(augmented)
+                columns.append(np.maximum(np.expm1(raw) if method == "xgboost" else raw, 0.0))
+        return (
+            timing,
+            {k: np.column_stack(v) for k, v in wins.items()},
+            {k: np.column_stack(v) for k, v in values.items()},
+        )
 
     def apev(self, frame: pd.DataFrame, override: dict[str, Any] | None = None) -> np.ndarray:
         cfg = {**self.selected_config, **(override or {})}
-        encoded = self._encoded(frame)
-        if cfg["timing"] == "discrete_xgb":
-            timing = self.timing_model.predict_proba(encoded)[:, 1:3]
-        else:
-            timing = np.repeat(self.empirical_timing.reshape(1, 2), len(frame), axis=0)
-        win, value = self._conditional_components(encoded, cfg["win"], cfg["value"])
+        components = self._components(
+            self._encoded(frame), [cfg["timing"]], [cfg["win"]], [cfg["value"]]
+        )
+        return self._combine(cfg, components)
+
+    @staticmethod
+    def _combine(cfg, components):
+        timing, win, value = (
+            components[i][cfg[k]] for i, k in enumerate(("timing", "win", "value"))
+        )
         horizon_mask = np.array([30, 60]) <= cfg["horizon"]
         discount = np.exp(-cfg["rho"] * np.array([15.0, 45.0]))
         if cfg.get("minus_timing"):
-            timing = np.repeat(np.array([[0.5, 0.5]]), len(frame), axis=0)
+            timing = np.repeat(np.array([[0.5, 0.5]]), len(timing), axis=0)
         if cfg.get("minus_value"):
             value = np.ones_like(value)
         if cfg.get("minus_discount"):
@@ -547,7 +566,9 @@ def run_development() -> dict[str, Any]:
 
     search = yaml.safe_load((REPO / "configs/track_a.yaml").read_text())["apev_search"]
     candidate_rows = []
-    candidate_scores: dict[str, np.ndarray] = {}
+    components = provisional._components(x_policy, search["timing"], search["win"], search["value"])
+    tie_hashes = _identifier_hashes(policy["opportunity_id"])
+    policy_values = policy["realized_value"].to_numpy(float)
     for horizon in search["horizons"]:
         for rho in search["rho"]:
             for timing in search["timing"]:
@@ -561,10 +582,10 @@ def run_development() -> dict[str, Any]:
                             "value": value,
                         }
                         name = f"H{horizon}_rho{rho}_{timing}_{win}_{value}"
-                        score = provisional.apev(policy, candidate)
+                        score = provisional._combine(candidate, components)
                         metric = capacity_metrics(
-                            _tie_break(score, policy["opportunity_id"]),
-                            policy["realized_value"].to_numpy(float),
+                            _apply_tie_break(score, tie_hashes),
+                            policy_values,
                             y_policy,
                             0.10,
                         )
@@ -576,7 +597,6 @@ def run_development() -> dict[str, Any]:
                                 "win_capture_10": metric.win_capture,
                             }
                         )
-                        candidate_scores[name] = score
     candidates = pd.DataFrame(candidate_rows).sort_values(
         ["value_capture_10", "win_capture_10", "candidate"], ascending=[False, False, True]
     )
