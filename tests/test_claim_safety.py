@@ -1,8 +1,8 @@
 from pathlib import Path
 
 
-def test_master_protocol_preserves_claim_boundaries() -> None:
-    text = Path("ACCOUNT_PULSE_MASTER_PROMPT.md").read_text(encoding="utf-8")
+def test_research_protocol_preserves_claim_boundaries() -> None:
+    text = Path("docs/RESEARCH_PROTOCOL.md").read_text(encoding="utf-8")
     assert "predictive decision science" in text.lower()
     assert "never causal lift" in text.lower()
     assert "not enterprise CRM" in text

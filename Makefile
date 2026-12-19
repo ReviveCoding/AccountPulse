@@ -1,16 +1,17 @@
-PYTHON := /home/bjw-0/.local/share/accountpulse/project-venv/bin/python
-PIPELINE := $(PYTHON) -m accountpulse.pipeline run --config configs/full.yaml
+UV_PROJECT_ENVIRONMENT ?= $(HOME)/.local/share/accountpulse/project-venv
+PYTHON ?= $(UV_PROJECT_ENVIRONMENT)/bin/python
+PIPELINE := "$(PYTHON)" -m accountpulse.pipeline run --config configs/full.yaml
 
 .PHONY: bootstrap acquire qualify eda develop deep causal freeze locked systems mlops report verify all
 
 bootstrap:
-	UV_PROJECT_ENVIRONMENT=/home/bjw-0/.local/share/accountpulse/project-venv uv sync --all-extras --locked
+	UV_PROJECT_ENVIRONMENT="$(UV_PROJECT_ENVIRONMENT)" uv sync --all-extras --locked
 
 acquire:
 	$(PIPELINE) --stage acquire
 
 qualify:
-	$(PYTHON) -m accountpulse.gpu --out artifacts/bootstrap/post_sync_gpu_smoke.json
+	"$(PYTHON)" -m accountpulse.gpu --out artifacts/bootstrap/post_sync_gpu_smoke.json
 
 eda:
 	$(PIPELINE) --stage eda

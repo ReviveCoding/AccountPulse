@@ -1,6 +1,6 @@
-# AccountPulse v1.0 Master Scientific and Implementation Protocol
+# AccountPulse v1.0 research protocol
 
-This file is the durable, semantically complete execution contract for AccountPulse v1.0. It supersedes conversation memory. Active protocol identity is `AP-V1-PROTOCOL-20260922-R2`; R2 added label-horizon embargoes after an adversarial audit invalidated external-track R1 splits, before any Track-A LOCKED access. Full title: **AccountPulse: Evidence-Controlled B2B Lead and Account Prioritization, Lifecycle Forecasting, and Capacity-Constrained Decision System**.
+Protocol `AP-V1-PROTOCOL-20260922-R2` introduced label-horizon embargoes after an audit found invalid external-track splits in R1. The revision preceded the first Track A locked evaluation.
 
 ## Mission and estimands
 
@@ -10,7 +10,7 @@ AccountPulse is predictive decision science. Keep three estimands distinct: (1) 
 
 ## Immutable environment policy
 
-Ubuntu-22.04 WSL, repository `/mnt/c/Users/bjw-0/Downloads/AccountPulse`, and venv `$HOME/.local/share/accountpulse/project-venv` are already qualified. Caches belong in `$HOME/.cache/accountpulse`. Preserve the bootstrap evidence and CUDA-capable Torch, XGBoost, and CatBoost stack. Configure uv to the existing venv, declare compatible dependencies, retain the CUDA PyTorch source/backend, and rerun Torch and XGBoost CUDA smoke tests after synchronization. Dependency resolution must be corrected rather than accepting CPU fallback. Use exactly one heavy GPU process at a time; CPU work may overlap; make no multi-GPU claim. Record identity, precision, timings, throughput, peak VRAM, batch/sample/step counts, and relevant p50/p95 inference latency.
+The qualified environment uses Ubuntu 22.04 under WSL and `$HOME/.local/share/accountpulse/project-venv`. Caches belong in `$HOME/.cache/accountpulse`. Preserve the bootstrap evidence and CUDA-capable Torch, XGBoost, and CatBoost stack. Configure uv to the existing venv, declare compatible dependencies, retain the CUDA PyTorch source/backend, and rerun Torch and XGBoost CUDA smoke tests after synchronization. Dependency resolution must be corrected rather than accepting CPU fallback. Use exactly one heavy GPU process at a time; CPU work may overlap; make no multi-GPU claim. Record identity, precision, timings, throughput, peak VRAM, batch/sample/step counts, and relevant p50/p95 inference latency.
 
 ## Evidence tracks and claim boundaries
 
@@ -97,8 +97,8 @@ Provide `make bootstrap acquire qualify eda develop deep causal freeze locked sy
 
 Experiment IDs E00-E35 and their required questions are authoritative in `EXPERIMENT_REGISTRY.yaml`: desktop, acquisition, schema, EDA, labels, feature availability, leakage, splits, business baselines, classification, calibration, survival, competing risk, value, simple EV, LambdaMART, AP-EV, uncertainty/abstention, capacity curves, agent comparison, robustness, Olist, UCI baselines, Transformer, GraphSAGE, text, fusion, ablations, causal bridge, GPU systems, freeze, locked final, post-lock diagnostics, registry, shadow replay, final report. Use smoke -> bounded search -> 2-3 finalists -> replication -> freeze; preserve every candidate.
 
-Mandatory documents are README, DATA_CARD, MODEL_CARD, DECISION_MEMO, LIMITATIONS, RESUME_EVIDENCE, INTERVIEW_NOTES, BLOCKERS, FEATURE_AVAILABILITY, SOURCE/SPLIT/EXPERIMENT/FREEZE/CLAIM manifests and technical/executive reports. Resume evidence contains only supported results and 2-4 safe bullets; claims list evidence, safe wording, and prohibited stronger wording. Interview notes cover the complete scientific and system design.
+The data and model cards, decision memo, limitations, blockers, feature availability table, manifests and reports document the study. The claim ledger pairs each result with supporting evidence and identifies interpretations the data cannot support.
 
 Before completion perform an adversarial audit for all leakage/timing/maturity/censoring/competing-risk/cold/graph/ranking/bootstrap/calibration/baseline/locked/GPU/evidence/claim/reproducibility failures. Fix non-protected defects; use a new protocol if protected science must change. Classify failures as infrastructure, scientific, external, or expected negative.
 
-Completion means all feasible stages, evidence, tests, reports, registry, serving, replay, freeze/one-shot locked evaluation, and structured handoff are complete—not merely scaffolded or coded. Final output is headed `ACCOUNT_PULSE_FINAL_STATUS` and includes environment identities, all track and E00-E35 states, source/split/freeze/locked identities, baseline/challenger results, primary metrics and robustness, negative/ablation/external/causal conclusions, GPU/MLflow/replay/tooling status, report paths, safe/prohibited claims, and every blocker with exact recovery action.
+The final record covers environment versions, track and experiment states, source and split versions, freeze and locked evaluation receipts, baseline and challenger results, robustness checks, negative results, causal analyses, GPU use, MLflow runs, replay status, reports and unresolved blockers.
