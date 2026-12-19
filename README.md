@@ -12,6 +12,8 @@ On Criteo, the response and validation-selected uplift top-decile lists overlapp
 
 ## Reproduce
 
+The [research protocol](docs/RESEARCH_PROTOCOL.md) defines the evidence tracks, capacity limits and estimands.
+
 Frozen protocols: external tracks `AP-V1-PROTOCOL-20260922-R2`, Maven Track A `AP-V1-TRACKA-20260923-A1`, and separate causal analysis `AP-V1-CAUSAL-BRIDGE-20260922-D2`.
 
 The repository publishes source, manifests, and compact JSON results. Raw benchmark files,
@@ -23,13 +25,13 @@ source and control checks in [CI](.github/workflows/ci.yml).
 ```bash
 export UV_PROJECT_ENVIRONMENT="$HOME/.local/share/accountpulse/project-venv"
 uv sync --all-extras --locked
-python -m accountpulse.pipeline run --config configs/full.yaml --dry-run
+uv run --no-sync python -m accountpulse.pipeline run --config configs/full.yaml --dry-run
 make verify
-accountpulse score --as-of 2011-09-01 --capacity 0.10 --track uci-replay --output artifacts/replay_scores.csv
-accountpulse score --as-of 2017-11-01 --capacity 0.10 --track maven-locked-replay --output artifacts/maven_replay_scores.csv
+uv run --no-sync accountpulse score --as-of 2011-09-01 --capacity 0.10 --track uci-replay --output artifacts/replay_scores.csv
+uv run --no-sync accountpulse score --as-of 2017-11-01 --capacity 0.10 --track maven-locked-replay --output artifacts/maven_replay_scores.csv
 ```
 
-The sole local project environment is `$HOME/.local/share/accountpulse/project-venv`;
+The default project environment is `$HOME/.local/share/accountpulse/project-venv`;
 GPU stages fail closed without one visible CUDA GPU. See `BLOCKERS.md`,
 `SOURCE_MANIFEST.yaml`, `SPLIT_MANIFEST.yaml`, the reports under `reports/`,
 and [research decisions and limitations](docs/RESEARCH_DECISIONS.md).

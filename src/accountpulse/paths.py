@@ -20,8 +20,12 @@ def _repository_root() -> Path:
 
 
 REPO = _repository_root()
-RUNTIME = Path(os.environ.get("ACCOUNT_PULSE_RUNTIME", "/home/bjw-0/.local/share/accountpulse"))
-SCRATCH = Path(os.environ.get("ACCOUNT_PULSE_SCRATCH", "/home/bjw-0/.cache/accountpulse"))
+RUNTIME = Path(
+    os.environ.get("ACCOUNT_PULSE_RUNTIME", str(Path.home() / ".local/share/accountpulse"))
+).expanduser()
+SCRATCH = Path(
+    os.environ.get("ACCOUNT_PULSE_SCRATCH", str(Path.home() / ".cache/accountpulse"))
+).expanduser()
 STATE_PATH = REPO / "artifacts/state/pipeline_state.json"
 GPU_LOCK_PATH = SCRATCH / "locks/gpu.lock"
 
