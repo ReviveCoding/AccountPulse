@@ -17,7 +17,7 @@ The [research protocol](docs/RESEARCH_PROTOCOL.md) defines the evidence tracks, 
 Frozen protocols: external tracks `AP-V1-PROTOCOL-20260922-R2`, Maven Track A `AP-V1-TRACKA-20260923-A1`, and separate causal analysis `AP-V1-CAUSAL-BRIDGE-20260922-D2`.
 
 The repository publishes source, manifests, and compact JSON results. Raw benchmark files,
-derived Parquet evidence, model weights, and local runtime databases are excluded. Full
+derived Parquet evidence, model weights, and local runtime databases are excluded from the Git tree. Full
 research reproduction requires acquiring the documented sources under their terms and a
 qualified Ubuntu 22.04 WSL CUDA environment; GitHub Actions runs only the documented
 source and control checks in [CI](.github/workflows/ci.yml).
@@ -39,3 +39,9 @@ The frozen scientific checkpoint is `accountpulse-v1.0-complete`. Subsequent sli
 calibration and drift analysis, GPU TreeSHAP, grouped permutation, PDP/ICE, and AP-EV
 component diagnostics are preserved separately on branch
 `analysis/postlock-diagnostics` at tag `accountpulse-v1.0-diag1-gpu1`.
+
+## Pretrained weights and inference
+
+The Track A release scores the 60-day win probability and AP-EV from pre-assignment features on the fictitious Maven benchmark. The original decision remains RETAIN_BASELINE.
+
+[Download the weights](https://github.com/ReviveCoding/AccountPulse/releases/tag/tracka-weights-v1) · [Run inference and reproduce the checks](WEIGHTS.md) · [Inference code](infer_tracka.py)
