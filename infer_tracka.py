@@ -11,12 +11,16 @@ def encode(rows, spec):
     features = []
     for row in rows:
         values = []
-        for key, levels, default in zip(spec["categorical"], spec["levels"], spec["defaults"]):
+        for key, levels, default in zip(
+            spec["categorical"], spec["levels"], spec["defaults"], strict=True
+        ):
             value = row.get(key)
             if value is None:
                 value = default
             values.extend(float(value == label) for label in levels)
-        for key, median, mean, scale in zip(spec["numeric"], spec["medians"], spec["means"], spec["scales"]):
+        for key, median, mean, scale in zip(
+            spec["numeric"], spec["medians"], spec["means"], spec["scales"], strict=True
+        ):
             value = row.get(key)
             values.append(((median if value is None else float(value)) - mean) / scale)
         features.append(values)
@@ -48,7 +52,10 @@ def score(root, rows):
         amount = np.maximum(0, np.expm1(predict("value", design)))
         forecasts.append(conditional * amount)
     value = (timing * np.column_stack(forecasts) * np.exp(-0.005 * np.array([15, 45]))).sum(1)
-    return [{"probability_60d": float(p), "ap_ev": float(v)} for p, v in zip(fixed, value)]
+    return [
+        {"probability_60d": float(p), "ap_ev": float(v)}
+        for p, v in zip(fixed, value, strict=True)
+    ]
 
 
 if __name__ == "__main__":
